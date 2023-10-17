@@ -1,10 +1,8 @@
 package silverassist.inventoryshare.mysql;
 
-import java.sql.SQLException;
-
-public class Manager {
-    private static final String PLAYER_INV_SQL_DEF = "";
-    private static final String ENDER_INV_SQL_DEF = "";
+public class SqlManager {
+    public static final String PLAYER_INV_TABLE_NAME = "playerInv";
+    public static final String ENDER_INV_TABLE_NAME = "enderInv";
 
     private final String URL;
     private final String DATABASE_NAME;
@@ -14,7 +12,7 @@ public class Manager {
     private Sql playerInvSql = null;
     private Sql enderInvSql = null;
 
-    public Manager(String url, String databaseName, String user, String pass){
+    public SqlManager(String url, String databaseName, String user, String pass){
         this.URL = url;
         this.DATABASE_NAME = databaseName;
         this.USER = user;
@@ -30,8 +28,8 @@ public class Manager {
     public Sql getEnderInvSql(){return enderInvSql;}
 
     public void setup() {
-        playerInvSql = new Sql(URL,DATABASE_NAME,USER,PASS,"playerInv","(uuid VARCHAR(40) NOT NULL PRIMARY KEY, items json, lastJoin TEXT, lastLeave TEXT)");
-        enderInvSql = new Sql(URL,DATABASE_NAME,USER,PASS,"enderInv","(uuid VARCHAR(40) NOT NULL PRIMARY KEY, items json, lastJoin TEXT, lastLeave TEXT)");
+        playerInvSql = new Sql(URL,DATABASE_NAME,USER,PASS,PLAYER_INV_TABLE_NAME,"(uuid VARCHAR(40) NOT NULL PRIMARY KEY, items json, lastJoin TEXT, lastLeave TEXT)");
+        enderInvSql = new Sql(URL,DATABASE_NAME,USER,PASS,ENDER_INV_TABLE_NAME,"(uuid VARCHAR(40) NOT NULL PRIMARY KEY, items json, lastJoin TEXT, lastLeave TEXT)");
     }
 
 }

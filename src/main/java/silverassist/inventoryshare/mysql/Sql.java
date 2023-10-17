@@ -38,6 +38,7 @@ public class Sql {
             );
             Statement st = con.createStatement();
             st.executeUpdate(CREATE_SQL);
+            st.close();
         }catch (SQLException e){
             e.printStackTrace();
             return null;
