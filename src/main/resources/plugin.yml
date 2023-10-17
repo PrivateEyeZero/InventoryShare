@@ -1,0 +1,8 @@
+name: InventoryShare
+version: '${project.version}'
+main: silverassist.inventoryshare.InventoryShare
+api-version: 1.19
+
+commands:
+  invshare:
+    usage: /invshare
