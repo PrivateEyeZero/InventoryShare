@@ -28,8 +28,8 @@ public class SqlManager {
     public Sql getEnderInvSql(){return enderInvSql;}
 
     public void setup() {
-        playerInvSql = new Sql(URL,DATABASE_NAME,USER,PASS,PLAYER_INV_TABLE_NAME,"(uuid VARCHAR(40) NOT NULL PRIMARY KEY, items json, lastJoin TEXT, lastLeave TEXT)");
-        enderInvSql = new Sql(URL,DATABASE_NAME,USER,PASS,ENDER_INV_TABLE_NAME,"(uuid VARCHAR(40) NOT NULL PRIMARY KEY, items json, lastJoin TEXT, lastLeave TEXT)");
+        playerInvSql = new Sql(URL,DATABASE_NAME,USER,PASS,PLAYER_INV_TABLE_NAME,"(uuid VARCHAR(40) NOT NULL PRIMARY KEY, items json, lastJoin BIGINT, lastLeave BIGINT, lastServer TEXT)");
+        enderInvSql = new Sql(URL,DATABASE_NAME,USER,PASS,ENDER_INV_TABLE_NAME,"(uuid VARCHAR(40) NOT NULL PRIMARY KEY, items json)");
     }
 
 }
