@@ -1,8 +1,10 @@
 package silverassist.inventoryshare;
 
 import com.google.gson.JsonArray;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.json.JSONObject;
 
@@ -11,10 +13,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 public class Util {
+    public static final String PREFIX = "§b§l[§e§lInvShare§b§l]";
+
+    public static void sendPrefixMessage(Player p, String msg){
+        p.sendMessage(PREFIX+"§r"+msg);
+    }
+
     public static String encodeItemToJson(ItemStack[] items){
         JSONObject obj = new JSONObject();
         for(int i = 0;i<items.length;i++)obj.put(String.valueOf(i),encodeItem(items[i]));
         return obj.toString();
+    }
+
+    public static ItemStack[] decodeItemFromJson(String json){
+        JSONObject obj = new JSONObject(json);
+        ItemStack[] items = new ItemStack[obj.length()];
+        for(int i = 0;i<items.length;i++)items[i] = decodeItem(obj.getString(String.valueOf(i)));
+        return items;
     }
 
 
@@ -34,5 +49,12 @@ public class Util {
             return null;
         }
         return config.getItemStack("i", null);
+    }
+
+    public static void playerKick(Player p,String msg){
+        Bukkit.getScheduler().runTask(InventoryShare.getInstance(), () -> {
+            if(!p.isOnline())return;
+            p.kickPlayer(msg);
+        });
     }
 }
