@@ -15,16 +15,25 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 public class Quit implements Listener {
+    private final EventManager manager;
+
+    public Quit(EventManager manager){
+        this.manager = manager;
+    }
     @EventHandler
     public void onQuit(PlayerQuitEvent e){
+        Player p = e.getPlayer();
+        if(manager.errorPlayer.contains(p))return;
         Bukkit.getScheduler().runTaskAsynchronously(InventoryShare.getInstance(),()->{
             Sql playerInv = InventoryShare.getSqlManager().getPlayerInvSql();
             Connection con = playerInv.open();
             Statement st;
             try {
                 st = con.createStatement();
-                Player p = e.getPlayer();
                 SqlUtil.savePlayerInv(st,p, PlayerInv.getItems(p));
+                SqlUtil.registerLeaveTime(st,p);
+                st.close();
+                con.close();
             } catch (SQLException ex) {
                 ex.printStackTrace();
             }
