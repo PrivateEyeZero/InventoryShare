@@ -6,7 +6,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import silverassist.inventoryshare.InventoryShare;
-import silverassist.inventoryshare.inventory.PlayerInv;
 import silverassist.inventoryshare.mysql.Sql;
 import silverassist.inventoryshare.mysql.SqlUtil;
 
@@ -25,12 +24,12 @@ public class Quit implements Listener {
         Player p = e.getPlayer();
         if(manager.errorPlayer.contains(p))return;
         Bukkit.getScheduler().runTaskAsynchronously(InventoryShare.getInstance(),()->{
-            Sql playerInv = InventoryShare.getSqlManager().getPlayerInvSql();
+            Sql playerInv = InventoryShare.getSqlManager().getSql();
             Connection con = playerInv.open();
             Statement st;
             try {
                 st = con.createStatement();
-                SqlUtil.savePlayerInv(st,p, PlayerInv.getItems(p));
+                SqlUtil.savePlayerInv(st,p, p.getInventory().getContents());
                 SqlUtil.registerLeaveTime(st,p);
                 st.close();
                 con.close();

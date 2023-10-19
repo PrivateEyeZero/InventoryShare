@@ -5,7 +5,6 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import silverassist.inventoryshare.event.EventManager;
-import silverassist.inventoryshare.inventory.PlayerInv;
 import silverassist.inventoryshare.mysql.Sql;
 import silverassist.inventoryshare.mysql.SqlManager;
 import silverassist.inventoryshare.mysql.SqlUtil;
@@ -45,7 +44,7 @@ public final class InventoryShare extends JavaPlugin {
     @Override
     public void onDisable() {
         // Plugin shutdown logic
-        Sql playerInv = InventoryShare.getSqlManager().getPlayerInvSql();
+        Sql playerInv = InventoryShare.getSqlManager().getSql();
         Connection con = playerInv.open();
         Statement st = null;
         try {
@@ -56,7 +55,7 @@ public final class InventoryShare extends JavaPlugin {
         Statement finalSt = st;
         Bukkit.getOnlinePlayers().forEach(p->{
             try {
-                SqlUtil.savePlayerInv(finalSt,p, PlayerInv.getItems(p));
+                SqlUtil.savePlayerInv(finalSt,p, p.getInventory().getContents());
             } catch (SQLException ex) {
                 ex.printStackTrace();
             }

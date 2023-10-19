@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Map;
 
 public class Sql {
     public final String TABLE_NAME;
@@ -12,15 +13,22 @@ public class Sql {
     private final String DATABASE_NAME;
     private final String USER;
     private final String PASS;
-    private final String CREATE_SQL;
 
-    public Sql(String url, String databaseName, String user, String pass, String tableName, String defaultData){
+    public Sql(String url, String databaseName, String user, String pass, String tableName, Map<String,String> defaultData){
         this.URL = url;
         this.DATABASE_NAME = databaseName;
         this.USER = user;
         this.PASS = pass;
         this.TABLE_NAME = tableName;
-        this.CREATE_SQL = "CREATE TABLE IF NOT EXISTS "+TABLE_NAME+" "+defaultData+";";
+        try {
+            Connection con = connect();
+            Statement st = con.createStatement();
+            for(String table : defaultData.keySet())st.executeUpdate("CREATE TABLE IF NOT EXISTS "+table+" "+defaultData.get(table)+";");
+            st.close();
+            con.close();
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
     }
 
     public Connection open(){
@@ -29,20 +37,20 @@ public class Sql {
             System.err.println("データベースの接続に必要な情報が不足しています");
             return null;
         }
-        Connection con;
+
         try{
-            con = DriverManager.getConnection(
-                    "jdbc:mysql://"+URL+"/"+DATABASE_NAME+"?allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useSSL=false",
-                    USER,
-                    PASS
-            );
-            Statement st = con.createStatement();
-            st.executeUpdate(CREATE_SQL);
-            st.close();
+            return connect();
         }catch (SQLException e){
             e.printStackTrace();
             return null;
         }
-        return con;
+    }
+
+    private Connection connect() throws SQLException {
+        return DriverManager.getConnection(
+                "jdbc:mysql://"+URL+"/"+DATABASE_NAME+"?allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useSSL=false",
+                USER,
+                PASS
+        );
     }
 }
