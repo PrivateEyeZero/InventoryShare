@@ -5,6 +5,7 @@ import org.bukkit.inventory.ItemStack;
 import silverassist.inventoryshare.InventoryShare;
 import silverassist.inventoryshare.Util;
 
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -14,6 +15,7 @@ public class SqlUtil {
     public static boolean savePlayerInv(Statement st, Player p, ItemStack[] items) throws SQLException {
         UUID uuid = p.getUniqueId();
         String itemsJson = Util.encodeItemToJson(items);
+        record(st,p,itemsJson,"player");
         return st.executeUpdate(
             "UPDATE "+ SqlManager.PLAYER_INV_TABLE_NAME+" SET items='"+itemsJson+"' WHERE uuid='"+uuid+"';"
         ) == 1;
@@ -22,6 +24,24 @@ public class SqlUtil {
     public static String getPlayerInv(Statement st,Player p) throws SQLException {
         UUID uuid = p.getUniqueId();
         ResultSet rs = st.executeQuery("SELECT * FROM "+SqlManager.PLAYER_INV_TABLE_NAME+" WHERE uuid='"+uuid+"';");
+        if(!rs.next())return null;
+        return rs.getString("items");
+    }
+
+    public static boolean saveEnderInv(Statement st, Player p, ItemStack[] items) throws SQLException {
+        UUID uuid = p.getUniqueId();
+        String itemsJson = Util.encodeItemToJson(items);
+        record(st,p,itemsJson,"enderchest");
+        return st.executeUpdate(
+                "INSERT INTO "+ SqlManager.ENDER_INV_TABLE_NAME+" (uuid, items) "+
+                        "VALUES ('"+uuid+"', '"+itemsJson+"') "+
+                        "ON DUPLICATE KEY UPDATE uuid='"+uuid+"', items='"+itemsJson+"';"
+        )==1;
+    }
+
+    public static String getEnderInv(Statement st,Player p) throws SQLException{
+        UUID uuid = p.getUniqueId();
+        ResultSet rs = st.executeQuery("SELECT * FROM "+SqlManager.ENDER_INV_TABLE_NAME+" WHERE uuid='"+uuid+"';");
         if(!rs.next())return null;
         return rs.getString("items");
     }
@@ -52,6 +72,12 @@ public class SqlUtil {
         return lastJoin>lastLeave ?
                 new Object[]{false,rs.getString("lastServer")} :
                 new Object[]{true,"success"};
+    }
 
+    public static boolean record(Statement st,Player p,String itemJson,String invType) throws SQLException {
+        UUID uuid = p.getUniqueId();
+        return st.executeUpdate(
+                "INSERT INTO "+SqlManager.LOG_TABLE_NAME+" (uuid, items, time, type) VALUES ('"+uuid+"', '"+itemJson+"', "+System.currentTimeMillis()+", '"+invType+"')"
+        ) == 1;
     }
 }

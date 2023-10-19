@@ -9,7 +9,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import silverassist.inventoryshare.InventoryShare;
 import silverassist.inventoryshare.Util;
-import silverassist.inventoryshare.inventory.PlayerInv;
 import silverassist.inventoryshare.mysql.SqlUtil;
 
 import java.sql.Connection;
@@ -31,7 +30,7 @@ public class Join implements Listener {
         Player p = e.getPlayer();
         sendPrefixMessage(p,"§c§lインベントリロード中です。インベントリを触らないでください");
         Bukkit.getScheduler().runTaskAsynchronously(InventoryShare.getInstance(),()->{
-            Connection con = InventoryShare.getSqlManager().getPlayerInvSql().open();
+            Connection con = InventoryShare.getSqlManager().getSql().open();
             Statement st;
             Object[] checkRes;
             try {
@@ -43,12 +42,13 @@ public class Join implements Listener {
                 return;
             }
 
+            //インベントリの反映
             if(!(boolean)checkRes[0]){  //保存が正常に行われていないことを検知した場合
                 manager.errorPlayer.add(p);
                 if(InventoryShare.getServerName().equals(checkRes[1])){  //最終サーバが今のサーバであれば今のインベントリ状況をセーブ
                     sendPrefixMessage(p,"§c最後にログアウトしたときのデータが正常に登録されていなかったため、修正を行います");
                     try {
-                        SqlUtil.savePlayerInv(st,p, PlayerInv.getItems(p));
+                        SqlUtil.savePlayerInv(st,p,p.getInventory().getContents());
                     } catch (SQLException ex) {
                         ex.printStackTrace();
                         Util.playerKick(p,"§c§lインベントリのロードに失敗しました。\n§e繰り返される場合は管理者にお伝えください");
@@ -82,12 +82,26 @@ public class Join implements Listener {
                     for(int i = 0;i<36;i++)inv.setItem(i,items[i]);
                 }
             }
+
+            //エンダーチェストを反映
             try {
+                con.close();
+                con=InventoryShare.getSqlManager().getSql().open();
+                st = con.createStatement();
+                String itemJson = SqlUtil.getEnderInv(st,p);
+                if(itemJson!=null) {
+                    ItemStack[] items = Util.decodeItemFromJson(itemJson);
+                    Inventory inv = p.getEnderChest();
+                    for (int i = 0; i < 27; i++) inv.setItem(i, items[i]);
+                }
                 st.close();
                 con.close();
             } catch (SQLException ex) {
                 ex.printStackTrace();
+                Util.playerKick(p,"§c§lインベントリのロードに失敗しました。\n§e繰り返される場合は管理者にお伝えください");
+                return;
             }
+
             sendPrefixMessage(p,"§a§l処理終了");
         });
     }

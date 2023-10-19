@@ -20,6 +20,7 @@ public class EventManager {
     public void registerAll(){
         plugin.getServer().getPluginManager().registerEvents(new Join(this),plugin);
         plugin.getServer().getPluginManager().registerEvents(new Quit(this),plugin);
+        plugin.getServer().getPluginManager().registerEvents(new EnderChestClose(this),plugin);
     }
 
     public void register(Listener listener){
