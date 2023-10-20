@@ -21,7 +21,7 @@ public class Sql {
         this.PASS = pass;
         this.TABLE_NAME = tableName;
         try {
-            Connection con = connect();
+            Connection con = open();
             Statement st = con.createStatement();
             for(String table : defaultData.keySet())st.executeUpdate("CREATE TABLE IF NOT EXISTS "+table+" "+defaultData.get(table)+";");
             st.close();
@@ -39,18 +39,14 @@ public class Sql {
         }
 
         try{
-            return connect();
+            return DriverManager.getConnection(
+                    "jdbc:mysql://"+URL+"/"+DATABASE_NAME+"?allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useSSL=false",
+                    USER,
+                    PASS
+            );
         }catch (SQLException e){
             e.printStackTrace();
             return null;
         }
-    }
-
-    private Connection connect() throws SQLException {
-        return DriverManager.getConnection(
-                "jdbc:mysql://"+URL+"/"+DATABASE_NAME+"?allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useSSL=false",
-                USER,
-                PASS
-        );
     }
 }
