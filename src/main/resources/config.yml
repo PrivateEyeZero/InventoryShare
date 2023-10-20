@@ -1,6 +1,10 @@
 server:
  name:
 
+regular_save:
+ run: true
+ span: 600
+
 database:
  url:
  name:
