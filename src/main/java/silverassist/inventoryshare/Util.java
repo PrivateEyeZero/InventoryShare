@@ -6,6 +6,7 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.json.JSONObject;
 
 
@@ -17,6 +18,10 @@ public class Util {
 
     public static void sendPrefixMessage(Player p, String msg){
         p.sendMessage(PREFIX+"§r"+msg);
+    }
+
+    public static void broadcast(String msg){
+        InventoryShare.getInstance().getServer().broadcastMessage(PREFIX+"§r"+msg);
     }
 
     public static String encodeItemToJson(ItemStack[] items){
