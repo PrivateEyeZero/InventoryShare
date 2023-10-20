@@ -32,6 +32,8 @@ public final class InventoryShare extends JavaPlugin {
         );
         serverName = config.getString("server.name",getServer().getIp()+":"+getServer().getPort());
 
+        if(config.getBoolean("regular_save.run",true))new RegularSave(config.getInt("regular_save.span",600)).run();
+
         new Command();
 
         new EventManager().registerAll();
@@ -52,13 +54,6 @@ public final class InventoryShare extends JavaPlugin {
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        Statement finalSt = st;
-        Bukkit.getOnlinePlayers().forEach(p->{
-            try {
-                SqlUtil.savePlayerInv(finalSt,p, p.getInventory().getContents());
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-            }
-        });
+        SqlUtil.saveAllPlayerInv(st,true);
     }
 }

@@ -2,10 +2,10 @@ package silverassist.inventoryshare.mysql;
 
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
 import silverassist.inventoryshare.InventoryShare;
 import silverassist.inventoryshare.Util;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -19,6 +19,19 @@ public class SqlUtil {
         return st.executeUpdate(
             "UPDATE "+ SqlManager.PLAYER_INV_TABLE_NAME+" SET items='"+itemsJson+"' WHERE uuid='"+uuid+"';"
         ) == 1;
+    }
+
+    public static void saveAllPlayerInv(Statement st){saveAllPlayerInv(st,false);}
+    public static void saveAllPlayerInv(Statement st, boolean recordLeaveTime){
+        InventoryShare.getInstance().getServer().getOnlinePlayers().forEach(p->{
+            try {
+                SqlUtil.savePlayerInv(st,p, p.getInventory().getContents());
+                if(recordLeaveTime)SqlUtil.registerLeaveTime(st,p);
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+                return;
+            }
+        });
     }
 
     public static String getPlayerInv(Statement st,Player p) throws SQLException {
