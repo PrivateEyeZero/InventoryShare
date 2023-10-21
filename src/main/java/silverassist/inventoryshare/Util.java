@@ -2,6 +2,7 @@ package silverassist.inventoryshare;
 
 import com.google.gson.JsonArray;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -16,6 +17,7 @@ import java.util.Base64;
 public class Util {
     public static final String PREFIX = "§b§l[§e§lInvShare§b§l]";
 
+    public static void sendPrefixMessage(CommandSender sender, String msg){sender.sendMessage(PREFIX+"§r"+msg);}
     public static void sendPrefixMessage(Player p, String msg){
         p.sendMessage(PREFIX+"§r"+msg);
     }
