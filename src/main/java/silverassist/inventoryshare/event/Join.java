@@ -14,7 +14,6 @@ import silverassist.inventoryshare.mysql.SqlUtil;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Arrays;
 
 import static silverassist.inventoryshare.Util.sendPrefixMessage;
 
@@ -47,13 +46,8 @@ public class Join implements Listener {
                 manager.errorPlayer.add(p);
                 if(InventoryShare.getServerName().equals(checkRes[1])){  //最終サーバが今のサーバであれば今のインベントリ状況をセーブ
                     sendPrefixMessage(p,"§c最後にログアウトしたときのデータが正常に登録されていなかったため、修正を行います");
-                    try {
-                        SqlUtil.savePlayerInv(st,p,p.getInventory().getContents());
-                    } catch (SQLException ex) {
-                        ex.printStackTrace();
-                        Util.playerKick(p,"§c§lインベントリのロードに失敗しました。\n§e繰り返される場合は管理者にお伝えください");
-                        return;
-                    }
+                    boolean res =SqlUtil.savePlayerInv(st,p,p.getInventory().getContents());
+                    if(!res) Util.playerKick(p,"§c§lインベントリのロードに失敗しました。\n§e繰り返される場合は管理者にお伝えください");
                     manager.errorPlayer.remove(p);
                 }
                 //最終サーバが現在のサーバでなければそのサーバにログインするように誘導

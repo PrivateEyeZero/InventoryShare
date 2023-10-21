@@ -12,13 +12,18 @@ import java.sql.Statement;
 import java.util.UUID;
 
 public class SqlUtil {
-    public static boolean savePlayerInv(Statement st, Player p, ItemStack[] items) throws SQLException {
+    public static boolean savePlayerInv(Statement st, Player p, ItemStack[] items){
         UUID uuid = p.getUniqueId();
         String itemsJson = Util.encodeItemToJson(items);
-        record(st,p,itemsJson,"player");
-        return st.executeUpdate(
-            "UPDATE "+ SqlManager.PLAYER_INV_TABLE_NAME+" SET items='"+itemsJson+"' WHERE uuid='"+uuid+"';"
-        ) == 1;
+        try {
+            record(st, p, itemsJson, "player");
+            return st.executeUpdate(
+                    "UPDATE " + SqlManager.PLAYER_INV_TABLE_NAME + " SET items='" + itemsJson + "' WHERE uuid='" + uuid + "';"
+            ) == 1;
+        }catch (SQLException e){
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public static void saveAllPlayerInv(Statement st){saveAllPlayerInv(st,false);}
